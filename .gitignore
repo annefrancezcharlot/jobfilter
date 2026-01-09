@@ -1,0 +1,36 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+env/
+jobfilter_env/
+
+# Environment variables
+.env
+.env.*
+
+# SQLite database files
+*.sqlite3
+*.db
+*.sqlite
+
+# Flask instance folder
+instance/*
+
+# log files
+app/logs/*
+*.log
+
+# Data files 
+
+app/data_files/*
+app/archive/*
+app/credentials/*
+
+
+!.gitkeep

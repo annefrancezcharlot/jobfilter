@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Applications{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Applications</h1>
+
+<div class="table-responsive">
+  <table
+    id="appsTable"
+    data-toggle="table"
+    data-search="true"
+    data-pagination="true"
+    data-page-size="10"
+    data-page-list="[10,25,50,100,All]"
+    data-sticky-header="true"
+    data-sticky-header-offset-y="70"
+    data-sortable="true"
+    data-unique-id="id"
+    class="table table-hover table-striped table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th data-field="id" data-sortable="true" style="width:80px">ID</th>
+        <th data-field="title" data-sortable="true">Job</th>
+        <th data-field="company" data-sortable="true">Company</th>
+        <th data-field="type" data-sortable="true" style="width:140px">Type</th>
+        <th data-field="applied_date" data-sortable="true" style="width:160px">Date</th>
+        <th data-field="status"
+          data-sortable="true"
+          data-sorter="statusSorter">
+          Status
+      </th>
+        <th style="width:180px">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for job in jobs %}
+      {% set s = (job.status) %}
+      <tr>
+        <td>{{ job.id }}</td>
+
+        <td class="fw-semibold">
+          {{ job.title }}
+          {% if job.link %}
+            <a href="{{ job.link }}" target="_blank" rel="noopener" class="ms-2 small text-decoration-none">
+              <i class="bi bi-box-arrow-up-right"></i>
+            </a>
+          {% endif %}
+        </td>
+
+        <td class="text-muted">{{ job.company }}</td>
+
+        <td>
+          {% if job.type %}
+            <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">{{ job.type }}</span>
+          {% endif %}
+        </td>
+
+        <td data-order="{{ job.applied_date.isoformat() if job.applied_date }}">
+          {{ job.applied_date.strftime('%Y-%m-%d') if job.applied_date }}
+        </td>
+
+        <td data-value="{{ s }}">
+        <span id="status-badge-{{ job.id }}"
+              class="badge rounded-pill
+                {% if 'reject' in s|lower %} bg-danger text-danger-emphasis
+                {% elif 'interview' in s|lower %} bg-info text-info-emphasis
+                {% elif 'offer' in s|lower %} bg-success text-sucsess-emphasis
+                {% elif 'applied' in s|lower %} bg-warning text-warning-emphasis
+                {% else %} bg-light text-light-emphasis {% endif %}">
+          {{ s }}
+        </span>
+      </td>
+
+        <td>
+          <div class="btn-group">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+              Set status
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% for opt in ['Applied','Interview','Offer','Rejected'] %}
+              <li>
+                <button class="dropdown-item"
+                        onclick="changeStatus({{ job.id }}, '{{ opt }}')">{{ opt }}</button>
+              </li>
+              {% endfor %}
+            </ul>
+          
+          <button class="btn btn-danger btn-sm ms-2" onclick="deleteJob({{ job.id }})">
+            Delete
+          </button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+  const STATUS_CLASSES = {
+    'Applied':   'bg-warning-subtle text-warning-emphasis',
+    'Interview': 'bg-info-subtle text-info-emphasis',
+    'Offer':     'bg-primary-subtle text-primary-emphasis',
+    'Rejected':  'bg-danger-subtle text-danger-emphasis'
+  };
+
+  function setBadge(id, status){
+    const el = document.getElementById(`status-badge-${id}`);
+    if(!el) return;
+    // wipe previous tone classes
+    el.className = 'badge rounded-pill ' + (STATUS_CLASSES[status] || STATUS_CLASSES['Applied']);
+    el.textContent = status;
+  }
+
+  async function changeStatus(id, status){
+    if(!confirm(`Change status to "${status}"?`)) return;
+    const res = await fetch("{{ url_for('main.update_status') }}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(csrf ? {"X-CSRFToken": csrf} : {})
+      },
+      body: JSON.stringify({ id, status })
+    });
+    if(res.ok){
+      setBadge(id, status);
+      $('#appsTable').bootstrapTable('updateByUniqueId', {
+        id: id,
+        row: { status: status }
+    });
+    } else {
+      alert("Could not update status.");
+    }
+  }
+
+  function statusSorter(a, b) {
+  const order = {
+    "Applied": 1,
+    "Interview": 2,
+    "Offer": 3,
+    "Rejected": 4
+  };
+  return (order[a] || 999) - (order[b] || 999);
+}
+
+  async function deleteJob(id){
+    if(!confirm("Delete this application?")) return;
+    const res = await fetch("{{ url_for('main.delete_application') }}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(csrf ? {"X-CSRFToken": csrf} : {})
+      },
+      body: JSON.stringify({ id })
+    });
+    if(res.ok){
+      window.location.reload();    
+    } else {
+      alert("Could not delete.");
+    }
+  }
+
+  // init table (if not auto)
+  if ($.fn.bootstrapTable) {
+    $('#appsTable').bootstrapTable();
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Jobs{% endblock %}
+    
+{% block content %}
+<h1 class="text-left mb-3">Saved Jobs</h1>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  
+  <form action="{{ url_for('main.delete_all_saved') }}" method="post"
+        onsubmit="return confirm('Are you sure you want to delete all saved jobs?');" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger btn-sm">Delete All Saved Jobs</button>
+  </form>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+  {% for job in data %}
+    {% set idx = loop.index0 %}
+    <div class="col">
+      <div class="card job-card h-100 shadow-sm">
+        <div class="card-body d-flex flex-column">
+
+          <!-- Title -->
+          <a href="{{ job.link }}" target="_blank" rel="noopener"
+             class="card-title h5 d-block mb-2 text-decoration-none">
+            {{ job.title }}
+          </a>
+
+          <!-- Badges (status first, under title) -->
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span id="status-{{ idx }}"
+                  class="badge rounded-pill
+                    {% if job.applied %} bg-success-subtle text-success-emphasis
+                    {% else %} bg-warning-subtle text-warning-emphasis {% endif %}">
+              {% if job.applied %}Applied{% else %}Not applied{% endif %}
+            </span>
+
+            {% if job.location %}
+              <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">
+                <i class="bi bi-geo-alt me-1"></i>{{ job.location }}
+              </span>
+            {% endif %}
+            {% if job.type %}
+              <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">
+                {{ job.type }}
+              </span>
+            {% endif %}
+          </div>
+
+          <!-- Company -->
+          {% if job.company %}
+          <p class="mb-3 small text-muted">
+            <i class="bi bi-building me-1"></i><strong>{{ job.company }}</strong>
+          </p>
+          {% endif %}
+
+          <!-- Actions pinned to bottom -->
+          <div class="mt-auto d-flex justify-content-between align-items-center">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-danger btn-sm"
+                      onclick='deleteLink({{ job | tojson | safe }})'>
+                Delete
+              </button>
+              {% if not job.applied %}
+              <button type="button"
+                      class="btn bg-warning-subtle btn-sm"
+                      onclick='markApplied({{ job | tojson | safe }}, "status-{{ idx }}", this)'>
+                Mark applied
+              </button>
+              {% else %}
+              
+              {% endif %}
+
+              
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<script>
+async function markApplied(job, statusId, btn){
+  if(!confirm('Mark this job as applied?')) return;
+
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+  const res = await fetch("{{ url_for('main.mark_applied') }}", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(csrf ? {"X-CSRFToken": csrf} : {})
+    },
+    body: JSON.stringify(job)
+  });
+
+  if(res.ok){
+    // Update badge + button locally
+    const badge = document.getElementById(statusId);
+    if(badge){
+      badge.textContent = "Applied";
+      badge.classList.remove("bg-warning-subtle","text-warning-emphasis");
+      badge.classList.add("bg-success-subtle","text-success-emphasis");
+    }
+    btn.remove()
+  } else {
+    alert("Could not mark as applied.");
+  }
+}
+</script>
+{% endblock %}
+
+

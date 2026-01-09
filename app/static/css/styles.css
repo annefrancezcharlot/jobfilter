@@ -1,0 +1,254 @@
+
+
+:root {
+    --bg-default: #f8f9fa;
+}
+
+
+body { 
+    background: #f4f6f8;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; 
+    color: #212529;
+    margin: 20px; 
+    padding-top: 70px;
+}
+
+
+.container {
+    padding: 1rem;
+    margin-bottom: 2rem;
+}
+
+
+h2 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #212529; /* Secondary color */
+    padding-bottom: 6px;
+    border-bottom: 1px solid #bac3c9 !important;
+}
+
+.navbar {
+    position: fixed;
+    color: #212529;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #e9e9f1;
+    z-index: 1000; /* Ensures it stays above other content */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Optional shadow */
+}
+
+
+/* Smooth title color change */
+.card .card-title { transition: color .15s ease; }
+
+.fade-in {
+  opacity: 0;
+  animation: fadeIn .4s ease forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+.truncate-2 {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal !important;
+  max-height: 3.2em;            /* ensures stable two-line height */
+  line-height: 1.6;             /* matches Bootstrap h5 */
+}
+
+/* Cards for job platforms and companies links */
+.link-card {
+    border: none;
+    background-color:var(--bg-default)
+}
+
+.link-card-title {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #212529 !important; 
+}
+
+.link-card-text {
+    color: #212529 !important; 
+    font-size: 1rem;
+}
+
+.link-card a {
+    color: #212529 !important; 
+}
+
+.link-card:hover {
+  background-color: #e9e9f1;
+}
+
+/* Cards for jobs on home page */
+.job-card-home {
+  border-radius: 0.75rem;
+  border: 1px solid #dee2e6;
+  transition: box-shadow 0.2s ease;
+}
+
+.job-card-home:hover {
+  z-index: 3; 
+  background-color: #e9e9f1;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+/* Cards for jobs on jobs page */
+.job-card { 
+  border-radius: 0.75rem;
+  border: 1px solid #dee2e6;
+  transition: box-shadow 0.2s ease;
+  position: relative; 
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; 
+}
+
+.job-card:hover { 
+    z-index: 3; 
+    background-color: #b8b8b9;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+/* Cards for events on home page */
+.card-event {
+  border: None;
+  background-color: #f4f6f8;
+}
+
+/* BUTTONS */
+.btn-danger {
+  background-color: #dd9393;
+  border-color: #dd9393;
+  color: #171718;
+}
+
+.btn-info {
+  background-color: #6bafdd;
+  border-color: #6bafdd;
+}
+
+.btn-info:hover {
+  background-color: #226fa3;
+  border-color: #226fa3;
+}
+
+
+.custom-btn {
+    background-color: #6bafdd;
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.custom-btn:hover,
+.custom-btn:focus-visible{
+  background-color: #226fa3;
+  color:#a1b0c2;
+  
+  text-decoration:none;
+}
+
+.applied-checkbox + label {
+    text-decoration: none !important;
+  }
+  
+.applied-checkbox + label:hover {
+    text-decoration: none !important;
+  }
+
+
+/* List for tasks */
+.list-group-item {
+    border: none !important; /* Removes border */
+    background: none !important; /* Ensures no background */
+    padding-left: 0; /* Optional: Aligns text */
+}
+
+/* ------------------------------
+   GOOGLE CALENDAR-LIKE THEME
+   ------------------------------ */
+.fc .fc-toolbar-title {
+    font-weight: 400 !important;
+    color: #212529 !important;       /* optional */
+}
+.fc .fc-button {
+    background-color: #e9ecef !important;  /* light gray */
+    border: 1px solid #d0d4d8 !important;
+    color: #343a40 !important;
+}
+
+.fc .fc-button:hover {
+    background-color: #dee2e6 !important;   /* slightly darker hover */
+}
+
+.fc .fc-button:disabled {
+    opacity: 0.6 !important;
+}
+
+/* Active button (e.g., month/week/day selected) */
+.fc .fc-button.fc-button-active {
+    background-color: #ced4da !important;   /* medium gray */
+    color: #212529 !important;
+    border-color: #bfc5c9 !important;
+}
+
+.fc .fc-button.fc-button-active:hover {
+    background-color: #c4cacf !important;
+}
+
+/* Global font */
+
+.fc-daygrid-day-number {
+  color: #495057 !important;
+  font-weight: 500 !important;
+  padding: 4px 6px !important;
+}
+
+/* ---------- Today Highlight ---------- */
+.fc-day-today {
+  background: #e9f2ff !important;   /* soft blue */
+  border-radius: 4px;
+}
+
+.fc-col-header-cell-cushion {
+  color: #343a40 !important;
+  font-weight: 600 !important;
+}
+
+.fc-daygrid-event,
+.fc-event,
+.fc-timegrid-event {
+  background-color: #2a9d8f !important;
+  border-color: #2a9d8f !important;
+  color: #ffffff !important;
+  border-radius: 4px !important;
+  padding: 2px 4px !important;
+  font-weight: 500;
+}
+
+.fc-event:hover {
+  background-color: #23867a !important;
+  border-color: #23867a !important;
+}
+
+
+.fc-event-title,
+.fc-event-main {
+    color: inherit !important;   /* use event’s text color */
+}
+
+.fc-theme-standard td, 
+.fc-theme-standard th {
+  border-color: #dee2e6 !important;
+}

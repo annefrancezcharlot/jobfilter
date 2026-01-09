@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Calendar{% endblock %}
+
+{% block content %}
+
+<div class="row">
+  <div class="col-sm mx-5 mt-5">
+    <h2 class="mb-4">My Calendar</h2>
+    <div id="calendar"></div>
+  </div>
+
+<!-- Event details modal -->
+<div class="modal fade" id="eventModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Event</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <p><strong>Start:</strong> <span id="modalStart"></span></p>
+        <p><strong>End:</strong> <span id="modalEnd"></span></p>
+        <p><strong>Description:</strong> <span id="modalDescription"></span></p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button class="btn btn-danger" id="deleteEventBtn" data-bs-dismiss="modal">Delete Event</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+  <div class="col-sm mx-3 mt-5">
+    <h2>Add a New Event</h2>
+
+      <form method="POST">
+      {{ form.hidden_tag() }}
+
+      {{ form.title.label }}
+      {{ form.title(class="form-control") }}
+
+      {{ form.start.label }}
+      {{ form.start(class="form-control") }}
+
+      {{ form.end.label }}
+      {{ form.end(class="form-control") }}
+
+      {{ form.description.label }}
+      {{ form.description(class="form-control") }}
+
+      {{ form.submit(class="btn btn-info mt-3") }}
+      </form>
+  </div>
+</div>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+
+  let currentEvent = null;
+  let modalInstance = null;
+
+  var calendarEl = document.getElementById('calendar');
+  var calendar = new FullCalendar.Calendar(calendarEl, {
+  themeSystem: 'bootstrap5',
+  initialView: 'dayGridMonth',
+  height: 'auto',
+  headerToolbar: {
+    left: 'prev,next today',
+    center: 'title',
+    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+  },
+  dayMaxEvents: true,
+  navLinks: true,
+  events: '/api/private-events',
+
+  eventClick: function(info) {
+      info.jsEvent.preventDefault();
+
+      // Store event globally so delete button can access it
+      currentEvent = info.event;
+
+      // Fill modal
+      document.getElementById("modalTitle").innerText = info.event.title;
+      document.getElementById("modalStart").innerText = info.event.start.toLocaleString();
+      document.getElementById("modalEnd").innerText = info.event.end ? info.event.end.toLocaleString() : "—";
+      document.getElementById("modalDescription").innerText = info.event.extendedProps.description || "";
+
+      // Create modal instance globally so delete handler can close it
+      modalInstance = new bootstrap.Modal(document.getElementById("eventModal"));
+      modalInstance.show();
+  }
+});
+calendar.render();
+
+ 
+document.getElementById("deleteEventBtn").onclick = async function() {
+    if (!currentEvent) return;
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    try {
+      const res = await fetch('/api/delete-event', { 
+      method: "DELETE",
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrf ? {"X-CSRFToken": csrf} : {})
+      },
+      body: JSON.stringify({event_id: currentEvent.id})
+    });
+    
+   
+    if (!res.ok) throw new Error("Delete failed");
+    
+    const data = await res.json();
+    alert("Event deleted");
+    
+   
+    calendar.refetchEvents();
+    modalInstance.hide();
+          
+  }
+    catch(err) {
+        alert(err.message);
+     }
+
+};
+});
+</script>
+{% endblock %}
+

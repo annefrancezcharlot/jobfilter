@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Companies{% endblock %}
+    
+{% block content %}
+<div class="container">
+<h1 class="text-start">Companies</h1>
+</div>
+ 
+{% for type, links in grouped_links.items() %}
+    <div class="container mb-4">
+        <!-- Section Header -->
+        <h2 class="text-uppercase text-secondary border-bottom pb-2 mb-3">{{ type }}</h2>
+
+        <!-- Cards -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        {% for link in links %}
+        <div class="col">
+        <div class="card link-card mb-0">
+            <div class="card-body">
+                <!-- Name -->
+                <a href="{{ link.link }}" target="_blank" class="card-title text-primary d-block mb-0 text-decoration-none">
+                    {{ link.title }}
+                   
+                </a>
+                
+            </div>
+            </div>
+        </div>
+        {% endfor %}
+        </div>
+    </div>
+
+{% endfor %}
+{% endblock %}
+
+

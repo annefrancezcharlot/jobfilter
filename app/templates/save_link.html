@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Add Link{% endblock %}
+
+{% block content %}
+
+<h1 class="text-start">Save Link</h1>
+<div class="form-container">
+    
+    <form action="{{ url_for('main.save_link') }}" method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+             {{ form.category.label(class="form-label d-block") }}
+            {% for subfield in form.category %}
+                <div class="form-check">
+                    {{ subfield(class="form-check-input") }}
+                    {{ subfield.label(class="form-check-label") }}
+                </div>
+            {% endfor %}
+
+            {% for error in form.category.errors %}
+                <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <div class="mb-3">
+            {{ form.title.label(class="form-label") }}
+            {{ form.title(class="form-control" )}}
+            {% for error in form.title.errors %}
+                <div class="text-danger">[{{ error }}]</div>
+            {% endfor %}
+        </div>
+        <div class="mb-3">
+            {{ form.link_type.label(class="form-label") }}
+            {{ form.link_type(class="form-control") }}
+            {% for error in form.link_type.errors %}
+                <div class="text-danger">[{{ error }}]</div>
+            {% endfor %}
+        </div>
+        <div class="mb-3">
+            {{ form.link.label(class="form-label") }}
+            {{ form.link(class="form-control") }}
+            {% for error in form.link.errors %}
+                <div class="text-danger">[{{ error }}]</div>
+            {% endfor %}
+        </div>
+        <div class="mb-3">
+            {{ form.description.label(class="form-label") }}
+            {{ form.description(class="form-control") }}
+            {% for error in form.description.errors %}
+                <div class="text-danger">[{{ error }}]</div>
+            {% endfor %}
+        </div>
+        
+        {{ form.submit(class="btn btn-info") }}
+    </form>
+</div>
+{% endblock %}

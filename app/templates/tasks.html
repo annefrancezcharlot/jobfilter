@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}To-Do List{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-start" style="min-height: 80vh;">
+
+  <div class="container my-5" style="max-width: 800px;">
+    <h1 class="text-left mb-4">You need to:</h1>
+
+   
+
+    <!-- Task List -->
+    {% if all_tasks %}
+      <ul class="list-group">
+        {% for task in all_tasks %}
+          <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+            <div class="form-check fs-5">
+              <input class="form-check-input me-2" type="checkbox"
+                     onchange="window.location='{{ url_for('main.mark_task_done', task_id=task.id) }}'"
+                     {% if task.done %}checked{% endif %}>
+              <label class="form-check-label {% if task.done %}text-decoration-line-through text-muted{% endif %}">
+                {{ task.title }}
+              </label>
+            </div>
+
+            <a href="{{ url_for('main.delete_task', task_id=task.id) }}"
+               class="btn btn-danger btn-lg px-3"
+               title="Delete task">
+              <i class="bi bi-trash"></i>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="alert alert-info text-center mt-4">
+        No tasks yet - Add one below.
+      </div>
+    {% endif %}
+
+     <!-- Add Task Card -->
+    <div class="card mb-5">
+      <div class="card-body">
+       
+
+        <form method="POST" action="{{ url_for('main.tasks') }}" class="d-flex flex-column gap-3">
+          {{ form.hidden_tag() }}
+
+          {{ form.title(class="form-control") }}
+
+          {{ form.submit(class="btn btn-info") }}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{% endblock %}
